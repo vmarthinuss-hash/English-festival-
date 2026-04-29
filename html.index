@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destination: Oman! Interactive Project Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'oman-sand': '#F4EBD0',
+                        'oman-earth': '#8D6E63',
+                        'oman-spice': '#D35400',
+                        'oman-oasis': '#2E7D32',
+                        'oman-dark': '#2C3E50',
+                        'oman-light': '#FAFAFA'
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        serif: ['Lora', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #FAFAFA; color: #2C3E50; }
+        .nav-active { background-color: #F4EBD0; color: #D35400; border-right: 4px solid #D35400; font-weight: 600; }
+        .section-container { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .section-active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+        
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.5); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .project-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(211, 84, 0, 0.1); border-color: #F4EBD0; }
+        .toggle-content { display: none; }
+        .toggle-content.open { display: block; animation: fadeIn 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden font-sans">
+
+    <!-- Chosen Palette: Warm Neutrals & Omani Accents (Sand #F4EBD0, Earth #8D6E63, Spice #D35400, Oasis #2E7D32, Dark #2C3E50) -->
+    <!-- Application Structure Plan: A responsive sidebar SPA design. The report's chronological phases are mapped to a linear, navigable menu, allowing students to track their progress from planning to reflection. Interactive elements like project-selection accordions, an interactive grammar toolkit, and a visual research organizer replace static text to boost engagement and task comprehension. A data visualization provides a strategic overview of time allocation. -->
+    <!-- Visualization & Content Choices: 
+         1. Time Allocation (Inform): Doughnut Chart (Chart.js) -> Shows recommended effort per phase to help students plan. Justification: Visualizes abstract planning concepts.
+         2. Project Selection (Organize): Interactive Grid Cards -> Connects Phase 1 choices dynamically to Phase 3 development steps. Justification: Reduces cognitive load by hiding irrelevant project steps until selected.
+         3. Grammar Toolkit (Inform/Organize): Clickable flashcard toggles -> Shows grammar structures and examples. Justification: Active recall and interactive learning.
+         4. No SVG/Mermaid used: Relying on Unicode icons, Tailwind CSS styling, and HTML layout. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <nav id="mobile-nav" class="md:hidden fixed top-0 w-full bg-white shadow-md z-50 flex justify-between items-center p-4">
+        <div class="font-serif font-bold text-xl text-oman-spice">🌍 Oman 2026</div>
+        <button id="menu-btn" class="text-2xl">🍔</button>
+    </nav>
+
+    <aside id="sidebar" class="bg-white w-64 flex-shrink-0 h-full shadow-lg border-r border-gray-100 flex flex-col transition-transform transform -translate-x-full md:translate-x-0 absolute md:relative z-40">
+        <div class="p-6 border-b border-gray-100 hidden md:block">
+            <h1 class="font-serif font-bold text-2xl text-oman-spice leading-tight">🌍 Oman<br><span class="text-lg text-oman-earth font-sans font-normal">English Festival '26</span></h1>
+        </div>
+        <div class="flex-grow overflow-y-auto py-4">
+            <ul class="space-y-2">
+                <li><button class="nav-btn nav-active w-full text-left px-6 py-3 text-gray-600 hover:bg-gray-50 transition-colors" data-target="dashboard">🧭 Dashboard & Overview</button></li>
+                <li><button class="nav-btn w-full text-left px-6 py-3 text-gray-600 hover:bg-gray-50 transition-colors" data-target="phase1">📍 Phase 1: Planning</button></li>
+                <li><button class="nav-btn w-full text-left px-6 py-3 text-gray-600 hover:bg-gray-50 transition-colors" data-target="phase2">📍 Phase 2: Research</button></li>
+                <li><button class="nav-btn w-full text-left px-6 py-3 text-gray-600 hover:bg-gray-50 transition-colors" data-target="phase3">📍 Phase 3: Creation</button></li>
+                <li><button class="nav-btn w-full text-left px-6 py-3 text-gray-600 hover:bg-gray-50 transition-colors" data-target="phase4">📍 Phase 4: Presentation</button></li>
+                <li><button class="nav-btn w-full text-left px-6 py-3 text-gray-600 hover:bg-gray-50 transition-colors" data-target="phase5">📍 Phase 5: Reflection</button></li>
+            </ul>
+        </div>
+        <div class="p-4 bg-oman-sand bg-opacity-30 border-t border-gray-100 text-xs text-gray-500 text-center">
+            Grade 10-11 ESL Project Guide<br>Focus: UO 15.a, 15.b, 15.d, 15.j
+        </div>
+    </aside>
+
+    <main class="flex-grow h-full overflow-y-auto bg-oman-light pt-16 md:pt-0 relative w-full">
+        <div class="max-w-5xl mx-auto p-6 md:p-10 pb-24">
+
+            <section id="dashboard" class="section-container section-active">
+                <div class="mb-8">
+                    <h2 class="text-4xl font-serif font-bold text-oman-dark mb-4">Welcome to Your Omani Adventure</h2>
+                    <p class="text-lg text-gray-600 leading-relaxed">
+                        This interactive guide will walk your group step-by-step through the English Festival 2026 project. Your mission is to explore Omani culture, practice your English skills, and create an engaging showcase piece. Navigate through the phases using the sidebar.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div class="glass-card rounded-xl p-6 border-t-4 border-oman-spice">
+                        <h3 class="text-xl font-bold text-oman-dark mb-3">🏆 The Ultimate Goal</h3>
+                        <p class="text-gray-600 mb-4">The best projects in the categories of Dance, Cooking, Artwork, and 3D Models will be selected for a school-wide competition and displayed in the "World Global Expo"!</p>
+                        <div class="bg-oman-sand p-3 rounded-lg flex items-center gap-3">
+                            <span class="text-2xl">🌟</span>
+                            <span class="text-sm font-semibold text-oman-earth">Remember: Collaboration and clear English communication are key to winning.</span>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold text-oman-dark mb-3">⏱️ Recommended Effort Allocation</h3>
+                        <p class="text-sm text-gray-500 mb-4">A strategic breakdown of where your group should spend its time across the 5 project phases.</p>
+                        <div class="chart-container">
+                            <canvas id="effortChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="phase1" class="section-container">
+                <div class="mb-8">
+                    <p class="text-sm font-bold tracking-wider text-oman-spice uppercase mb-2">Phase 1</p>
+                    <h2 class="text-3xl font-serif font-bold text-oman-dark mb-4">Project Selection & Planning</h2>
+                    <p class="text-lg text-gray-600 leading-relaxed mb-6">
+                        Review the options below and choose the one that best matches your group's talents. Click on an option to reveal its specific development steps for Phase 3.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10" id="project-cards-container">
+                </div>
+
+                <div class="glass-card rounded-xl p-8 border-l-4 border-oman-oasis">
+                    <h3 class="text-2xl font-bold text-oman-dark mb-4">Group Planning Template</h3>
+                    <p class="text-gray-600 mb-6">Assign these roles within your group before moving to Phase 2. Everyone must present and help with all parts!</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3 bg-white p-3 rounded shadow-sm">
+                                <div class="text-xl">📅</div>
+                                <div><span class="font-bold">Project Manager:</span> Keeps group on track & meets deadlines.</div>
+                            </div>
+                            <div class="flex items-start gap-3 bg-white p-3 rounded shadow-sm">
+                                <div class="text-xl">🔎</div>
+                                <div><span class="font-bold">Lead Researcher:</span> Organizes sources & checks facts.</div>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3 bg-white p-3 rounded shadow-sm">
+                                <div class="text-xl">🎬</div>
+                                <div><span class="font-bold">Creative Director:</span> Leads the design or filming vision.</div>
+                            </div>
+                            <div class="flex items-start gap-3 bg-white p-3 rounded shadow-sm">
+                                <div class="text-xl">📝</div>
+                                <div><span class="font-bold">Scriptwriter/Editor:</span> Ensures English accuracy.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="phase2" class="section-container">
+                <div class="mb-8">
+                    <p class="text-sm font-bold tracking-wider text-oman-spice uppercase mb-2">Phase 2</p>
+                    <h2 class="text-3xl font-serif font-bold text-oman-dark mb-4">Research & Information Gathering</h2>
+                    <p class="text-lg text-gray-600 leading-relaxed mb-6">
+                        To create a great project, you need accurate information. You must use at least <strong class="text-oman-spice">three credible online resources</strong>. Use the methodology below to summarize and compare information (UO 15.a, 15.b).
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8">
+                    <div class="bg-oman-dark text-white p-4">
+                        <h3 class="font-bold text-lg">Interactive Research Organizer</h3>
+                        <p class="text-sm opacity-80">Click the rows to see how to evaluate sources effectively.</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-700 text-sm border-b">
+                                    <th class="p-4 font-semibold w-1/4">Topic/Question</th>
+                                    <th class="p-4 font-semibold w-1/4">Source 1</th>
+                                    <th class="p-4 font-semibold w-1/4">Source 2</th>
+                                    <th class="p-4 font-semibold w-1/4 text-oman-oasis">Compare & Evaluate</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm">
+                                <tr class="border-b hover:bg-gray-50 cursor-pointer toggle-row" data-target="eval1">
+                                    <td class="p-4 font-medium text-oman-earth">What is the traditional clothing for men? <span class="text-xs ml-2">🔽</span></td>
+                                    <td class="p-4 text-gray-600">Oman Tourism: Men wear a long robe called a dishdasha.</td>
+                                    <td class="p-4 text-gray-600">NatGeo: Men wear white dishdashas and a kumma (cap).</td>
+                                    <td class="p-4 bg-green-50 font-medium text-green-800">Evaluation details...</td>
+                                </tr>
+                                <tr id="eval1" class="hidden bg-green-100">
+                                    <td colspan="4" class="p-4 text-green-900 border-l-4 border-green-500">
+                                        <strong>Synthesis (UO 15.b):</strong> Both sources agree on the base garment ("dishdasha"). Source 2 is more detailed, adding the cap ("kumma"). Both are reliable, so the project should feature both items. *Remember: Summarize in your own words, don't copy/paste!*
+                                    </td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="p-4 text-gray-400 italic">Your Fact 1...</td>
+                                    <td class="p-4 bg-gray-50"></td>
+                                    <td class="p-4 bg-gray-50"></td>
+                                    <td class="p-4 bg-gray-50"></td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="p-4 text-gray-400 italic">Your Fact 2...</td>
+                                    <td class="p-4 bg-gray-50"></td>
+                                    <td class="p-4 bg-gray-50"></td>
+                                    <td class="p-4 bg-gray-50"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="phase3" class="section-container">
+                <div class="mb-8">
+                    <p class="text-sm font-bold tracking-wider text-oman-spice uppercase mb-2">Phase 3</p>
+                    <h2 class="text-3xl font-serif font-bold text-oman-dark mb-4">Creative Product Development</h2>
+                    <p class="text-lg text-gray-600 leading-relaxed mb-6">
+                        Now, turn your research into reality! If you haven't selected a project path in Phase 1 yet, please go back and do so. Below are the specific development steps for your chosen track.
+                    </p>
+                </div>
+
+                <div id="dynamic-phase3-content" class="glass-card rounded-xl p-8 text-center text-gray-500">
+                    <span class="text-4xl mb-4 block">🔍</span>
+                    <p>Please select a project type in <button class="text-oman-spice font-bold underline nav-btn" data-target="phase1">Phase 1</button> to see your specific development steps here.</p>
+                </div>
+            </section>
+
+            <section id="phase4" class="section-container">
+                <div class="mb-8">
+                    <p class="text-sm font-bold tracking-wider text-oman-spice uppercase mb-2">Phase 4</p>
+                    <h2 class="text-3xl font-serif font-bold text-oman-dark mb-4">Presentation Preparation</h2>
+                    <p class="text-lg text-gray-600 leading-relaxed mb-6">
+                        Your creative product is done! Now, prepare to present it to the class (UO 15.d). Your presentation must explicitly show how your research influenced what you made.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-xl font-bold text-oman-dark mb-4 border-b pb-2">🗣️ Language & Grammar Toolkit</h3>
+                        <p class="text-sm text-gray-600 mb-4">Click to reveal sentence frames to elevate your academic English during the presentation.</p>
+                        
+                        <div class="space-y-3" id="grammar-toolkit">
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-bold text-oman-dark mb-4 border-b pb-2">🎤 Delivery Techniques</h3>
+                        <div class="space-y-4">
+                            <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-oman-earth">
+                                <h4 class="font-bold text-lg mb-1">Emphasis</h4>
+                                <p class="text-gray-600 text-sm">Raise your voice slightly and pause on important words. <br><em class="text-oman-spice">"What’s <strong>most important</strong> to understand is..."</em></p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-oman-earth">
+                                <h4 class="font-bold text-lg mb-1">Eye Contact</h4>
+                                <p class="text-gray-600 text-sm">Look directly at your classmates, not just down at your cue cards. Engage the room.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-oman-earth">
+                                <h4 class="font-bold text-lg mb-1">Clarity & Volume</h4>
+                                <p class="text-gray-600 text-sm">Speak slowly and clearly. If showing a video, ensure you speak loud enough to be heard over any background audio.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="phase5" class="section-container">
+                <div class="mb-8">
+                    <p class="text-sm font-bold tracking-wider text-oman-spice uppercase mb-2">Phase 5</p>
+                    <h2 class="text-3xl font-serif font-bold text-oman-dark mb-4">Reflection and Self-Assessment</h2>
+                    <p class="text-lg text-gray-600 leading-relaxed mb-6">
+                        After your showcase, complete a final 1-2 paragraph written reflection (UO 15.j). Use this interactive checklist to ensure you cover all required prompts.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6 lg:p-10 border border-gray-100 max-w-3xl mx-auto">
+                    <h3 class="text-2xl font-bold text-center text-oman-dark mb-8">Reflection Checklist</h3>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <input type="checkbox" class="mt-1 w-6 h-6 rounded text-oman-spice focus:ring-oman-spice cursor-pointer">
+                            <div>
+                                <h4 class="font-bold text-lg">1. Assessing Achievements</h4>
+                                <p class="text-gray-600 mt-1">What are you most proud of? How well did your product represent Omani culture? Give specific examples.</p>
+                            </div>
+                        </div>
+                        <hr class="border-gray-100">
+                        <div class="flex items-start gap-4">
+                            <input type="checkbox" class="mt-1 w-6 h-6 rounded text-oman-spice focus:ring-oman-spice cursor-pointer">
+                            <div>
+                                <h4 class="font-bold text-lg">2. Evaluating the Process</h4>
+                                <p class="text-gray-600 mt-1">How effective was your research? Did comparing sources help? How well did your group collaborate and use turn-taking strategies?</p>
+                            </div>
+                        </div>
+                        <hr class="border-gray-100">
+                        <div class="flex items-start gap-4">
+                            <input type="checkbox" class="mt-1 w-6 h-6 rounded text-oman-spice focus:ring-oman-spice cursor-pointer">
+                            <div>
+                                <h4 class="font-bold text-lg">3. Improvement Plan</h4>
+                                <p class="text-gray-600 mt-1">If you did this again, what is one thing you would change? Set one specific goal for your English speaking skills next time.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 bg-oman-sand bg-opacity-40 p-4 rounded-lg text-sm text-oman-dark">
+                        <strong class="block mb-2">🌟 Differentiation Notes:</strong>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><strong>Emerging Speakers:</strong> Use Phase 4 sentence frames heavily. Ask for a key vocabulary list (e.g., peninsula, heritage) beforehand.</li>
+                            <li><strong>Advanced Speakers:</strong> Challenge yourselves to use NO cue cards. Plan a 3-minute unscripted Q&A session with the audience!</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        const projectData = [
+            {
+                id: 'dance',
+                icon: '💃',
+                title: 'Traditional Dance Performance/Film',
+                desc: 'Learn a traditional Omani dance (like Al Razfa or Al Bar\'ah). Perform it live or record it.',
+                steps: [
+                    { t: 'Choreography', d: 'Watch videos of the dance. Practice the steps together.' },
+                    { t: 'Scripting', d: 'Write a script explaining where the dance comes from and what the movements mean (e.g., celebration).' },
+                    { t: 'Audience Engagement', d: 'Plan a 2-minute segment where you teach your classmates three basic steps!' }
+                ]
+            },
+            {
+                id: 'cooking',
+                icon: '🍲',
+                title: 'Masterchef Cooking Show',
+                desc: 'Film a cooking show making an Omani dish (like Shuwa or Majboos).',
+                steps: [
+                    { t: 'Preparation', d: 'List ingredients. Find substitutes if Omani ingredients are hard to find.' },
+                    { t: 'Filming', d: 'Plan your camera angles. Make sure the kitchen is well-lit.' },
+                    { t: 'Scripting', d: 'Don\'t just read a recipe! Explain when this dish is eaten (e.g., during Eid) and its history.' }
+                ]
+            },
+            {
+                id: 'quiz',
+                icon: '🧠',
+                title: 'Culture Quiz',
+                desc: 'Design an interactive, visual classroom game with increasing levels of difficulty.',
+                steps: [
+                    { t: 'Drafting', d: 'Write 10-15 questions. Group them: Easy, Medium, Hard.' },
+                    { t: 'Design', d: 'Use Kahoot, Quizizz, or PPT. Add high-quality photos of Oman to every question.' },
+                    { t: 'Audience Engagement', d: 'Think of a fun way to reward correct answers or explain the "why" behind answers.' }
+                ]
+            },
+            {
+                id: 'artwork',
+                icon: '🎨',
+                title: 'Artwork Creation',
+                desc: 'Create a physical piece of art inspired by Oman (patterns, clothing, landscapes).',
+                steps: [
+                    { t: 'Design', d: 'Sketch your idea first. Decide on materials (paint, clay, fabric).' },
+                    { t: 'Creation', d: 'Work together to build the piece. Make it visually striking!' },
+                    { t: 'Meaning', d: 'Write a "Museum Placard" text explaining the symbols/colors and how they relate to Oman.' }
+                ]
+            },
+            {
+                id: 'model',
+                icon: '🏛️',
+                title: '3D Landmark Model',
+                desc: 'Build a labeled physical model of an Omani landmark (like a Fort or Grand Mosque).',
+                steps: [
+                    { t: 'Blueprints', d: 'Look at pictures from multiple angles. Plan materials (cardboard, clay).' },
+                    { t: 'Construction', d: 'Build the model. Create small, neat labels pointing out architectural features.' },
+                    { t: 'Context', d: 'Prepare an explanation of why this building is important to Oman\'s history.' }
+                ]
+            }
+        ];
+
+        const grammarData = [
+            {
+                title: 'Present Perfect',
+                usage: 'To talk about experiences or ongoing traditions',
+                examples: [
+                    '"Oman <strong>has developed</strong> a unique culture because of its location on the sea."',
+                    '"The Shuwa dish <strong>has been</strong> a part of Omani celebrations for centuries."'
+                ]
+            },
+            {
+                title: 'Reported Speech',
+                usage: 'To show and cite your research',
+                examples: [
+                    '"<strong>According to</strong> the Ministry of Tourism, <strong>it is noted that</strong> the frankincense tree only grows in the south."',
+                    '"One travel historian <strong>explained that</strong> Omani architecture..."'
+                ]
+            },
+            {
+                title: 'Turn-Taking Strategies',
+                usage: 'To show seamless collaboration',
+                examples: [
+                    '"I’ll explain the history of the mosque, <strong>and then my teammate will continue with</strong> its architecture."',
+                    '"<strong>Adding to what [Name] just said</strong>, I want to point out..."'
+                ]
+            }
+        ];
+
+        let state = {
+            activeProject: null
+        };
+
+        function initNavigation() {
+            const navBtns = document.querySelectorAll('.nav-btn');
+            const sections = document.querySelectorAll('.section-container');
+            const mobileNav = document.getElementById('sidebar');
+            const menuBtn = document.getElementById('menu-btn');
+
+            navBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const targetId = e.currentTarget.getAttribute('data-target');
+                    
+                    sections.forEach(s => s.classList.remove('section-active'));
+                    document.getElementById(targetId).classList.add('section-active');
+                    
+                    document.querySelectorAll('aside .nav-btn').forEach(b => b.classList.remove('nav-active'));
+                    const sidebarBtn = document.querySelector(`aside .nav-btn[data-target="${targetId}"]`);
+                    if(sidebarBtn) sidebarBtn.classList.add('nav-active');
+
+                    if(window.innerWidth < 768) {
+                        mobileNav.classList.add('-translate-x-full');
+                        menuBtn.innerText = '🍔';
+                    }
+                    
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+
+            menuBtn.addEventListener('click', () => {
+                if (mobileNav.classList.contains('-translate-x-full')) {
+                    mobileNav.classList.remove('-translate-x-full');
+                    menuBtn.innerText = '✖️';
+                } else {
+                    mobileNav.classList.add('-translate-x-full');
+                    menuBtn.innerText = '🍔';
+                }
+            });
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('effortChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Phase 1: Planning', 'Phase 2: Research', 'Phase 3: Creation', 'Phase 4: Presentation', 'Phase 5: Reflection'],
+                    datasets: [{
+                        data: [10, 25, 40, 15, 10],
+                        backgroundColor: ['#D35400', '#F4EBD0', '#2E7D32', '#8D6E63', '#2C3E50'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Outfit' } } },
+                        tooltip: {
+                            callbacks: { label: function(context) { return ' ' + context.label + ': ' + context.parsed + '% Effort'; } }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        function renderProjects() {
+            const container = document.getElementById('project-cards-container');
+            container.innerHTML = '';
+            
+            projectData.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'project-card glass-card rounded-xl p-6 cursor-pointer transition-all border border-gray-100 flex flex-col items-center text-center';
+                card.innerHTML = `
+                    <div class="text-5xl mb-4">${p.icon}</div>
+                    <h3 class="font-bold text-lg mb-2 text-oman-dark">${p.title}</h3>
+                    <p class="text-sm text-gray-600 mb-4">${p.desc}</p>
+                    <button class="mt-auto bg-oman-sand text-oman-spice font-semibold py-2 px-4 rounded-full text-sm hover:bg-oman-spice hover:text-white transition-colors">Select & View Steps</button>
+                `;
+                
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.project-card').forEach(c => c.classList.remove('ring-4', 'ring-oman-spice', 'bg-orange-50'));
+                    card.classList.add('ring-4', 'ring-oman-spice', 'bg-orange-50');
+                    state.activeProject = p.id;
+                    updatePhase3Content();
+                    
+                    setTimeout(() => {
+                        document.querySelector('aside .nav-btn[data-target="phase3"]').click();
+                    }, 400);
+                });
+                
+                container.appendChild(card);
+            });
+        }
+
+        function updatePhase3Content() {
+            const container = document.getElementById('dynamic-phase3-content');
+            if(!state.activeProject) return;
+            
+            const p = projectData.find(x => x.id === state.activeProject);
+            
+            let stepsHTML = '';
+            p.steps.forEach((s, idx) => {
+                stepsHTML += `
+                    <div class="flex gap-4 items-start bg-white p-5 rounded-lg shadow-sm border border-gray-100">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-oman-spice text-white flex items-center justify-center font-bold text-xl">${idx + 1}</div>
+                        <div class="text-left">
+                            <h4 class="font-bold text-lg text-oman-dark">${s.t}</h4>
+                            <p class="text-gray-600 mt-1">${s.d}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.className = 'bg-oman-sand bg-opacity-20 rounded-xl p-6 md:p-8';
+            container.innerHTML = `
+                <div class="flex items-center gap-4 border-b border-gray-300 pb-4 mb-6">
+                    <span class="text-5xl">${p.icon}</span>
+                    <div class="text-left">
+                        <h3 class="text-2xl font-serif font-bold text-oman-dark">${p.title} - Creation Steps</h3>
+                        <p class="text-sm text-oman-spice font-semibold">Your selected path</p>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    ${stepsHTML}
+                </div>
+            `;
+        }
+
+        function renderGrammar() {
+            const container = document.getElementById('grammar-toolkit');
+            
+            grammarData.forEach((g, idx) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden';
+                
+                let exHTML = g.examples.map(ex => `<li class="mb-2 last:mb-0">${ex}</li>`).join('');
+                
+                wrap.innerHTML = `
+                    <button class="w-full text-left p-4 bg-gray-50 hover:bg-oman-sand transition-colors flex justify-between items-center font-bold text-oman-dark toggle-btn" data-target="gram${idx}">
+                        <span>${g.title} <span class="text-xs font-normal text-gray-500 block">${g.usage}</span></span>
+                        <span>➕</span>
+                    </button>
+                    <div id="gram${idx}" class="p-4 bg-white toggle-content border-t border-gray-100 text-sm text-gray-700">
+                        <ul class="list-disc pl-5 italic">${exHTML}</ul>
+                    </div>
+                `;
+                container.appendChild(wrap);
+            });
+            
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const targetId = e.currentTarget.getAttribute('data-target');
+                    const content = document.getElementById(targetId);
+                    content.classList.toggle('open');
+                    const icon = e.currentTarget.querySelector('span:last-child');
+                    icon.innerText = content.classList.contains('open') ? '➖' : '➕';
+                });
+            });
+        }
+
+        function initInteractions() {
+            document.querySelectorAll('.toggle-row').forEach(row => {
+                row.addEventListener('click', (e) => {
+                    const targetId = e.currentTarget.getAttribute('data-target');
+                    const content = document.getElementById(targetId);
+                    content.classList.toggle('hidden');
+                    const icon = e.currentTarget.querySelector('span');
+                    icon.innerText = content.classList.contains('hidden') ? '🔽' : '🔼';
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initNavigation();
+            initChart();
+            renderProjects();
+            renderGrammar();
+            initInteractions();
+        });
+    </script>
+</body>
+</html>
